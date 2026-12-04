@@ -135,10 +135,10 @@ handle_txn({cas_ok, _, _, _}, #data{txn = Txn, msg = Msg} = State) ->
     <<"txn">>         => lists:reverse(Txn)
   }),
   Reply = {rpc_reply, ReplyMsg},
-  {reply, Reply, State, stop};
+  {stop, Reply, State};
 handle_txn({error, _, _, Body}, #data{msg = Msg} = State)
       when ?PRECONDITION_FAILED(Body) ->
-  {reply, {backoff, Msg}, State, stop};
+  {stop, {backoff, Msg}, State};
 handle_txn(_Msg, State) ->
   {noreply, State}.
 
@@ -222,7 +222,7 @@ server_cast(Fn, Request, State0) ->
       server(Fn, State);
     {noreply, State, Info} ->
       server_continue(Fn, Info, State);
-    stop ->
+    {stop, _State} ->
       ok
   end.
 
@@ -231,12 +231,13 @@ server_call(Fn, From, Ref, Request, State0) ->
     {reply, Reply, State} ->
       From ! {Ref, Reply},
       server(Fn, State);
-    {reply, Reply0, State, Info} ->
-      From !  {Ref, Reply0},
+    {reply, Reply, State, Info} ->
+      From ! {Ref, Reply},
       server_continue(Fn, Info, State);
     {noreply, State, Info} ->
       server_continue(Fn, Info, State);
-    stop ->
+    {stop, Reply, _State} ->
+      From ! {Ref, Reply},
       ok
   end.
 
