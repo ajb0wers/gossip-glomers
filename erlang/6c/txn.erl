@@ -203,8 +203,8 @@ message(Src, Dest, Body) ->
 call(Server, Request) ->
   ReplyAs = make_ref(),
   Server ! {call, self(), ReplyAs, Request},
-  receive {ReplyAs, Reply} ->
-    Reply
+  receive 
+    {ReplyAs, Reply} -> Reply
   end.
 
 cast(Server, Request) ->
