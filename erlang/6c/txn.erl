@@ -183,9 +183,11 @@ parse_line(Line) ->
   Msg = json:decode(Line),
   #{<<"src">>  := Src,
     <<"dest">> := Dest,
-    <<"body">> := Body} = Msg,
+    <<"body">> := Body
+  } = Msg,
   #{<<"type">> := Type} = Body,
-  {binary_to_existing_atom(Type), Src, Dest, Body}.
+  AType = binary_to_existing_atom(Type),
+  {AType, Src, Dest, Body}.
 
 message(Src, Dest, Body) ->
   #{
@@ -243,6 +245,7 @@ server_call(Fn, From, Ref, Request, State0) ->
 
 server_continue(Fn, Request, State) ->
   server_cast(Fn, Request, State).
+
 uuid() ->
   TsMs = os:system_time(millisecond),
   Rand = crypto:strong_rand_bytes(10),
